@@ -1,0 +1,21 @@
+<h1>Імпорт IMDb даних</h1>
+
+<%= form_with url: admin_import_path, multipart: true, local: true do |f| %>
+  <div class="mb-3">
+    <%= f.label :titles_file, "Файл titles (title.basics.tsv.gz)" %>
+    <%= f.file_field :titles_file, accept: ".gz", class: "form-control" %>
+    <small class="form-text text-muted">
+      Завантаж файл <code>title.basics.tsv.gz</code> з офіційного IMDb.
+    </small>
+  </div>
+
+  <div class="mb-3">
+    <%= f.label :ratings_file, "Файл ratings (title.ratings.tsv.gz)" %>
+    <%= f.file_field :ratings_file, accept: ".gz", class: "form-control" %>
+    <small class="form-text text-muted">
+      Завантаж файл <code>title.ratings.tsv.gz</code>.
+    </small>
+  </div>
+
+  <%= f.submit "Імпортувати", class: "btn btn-primary" %>
+<% end %>
