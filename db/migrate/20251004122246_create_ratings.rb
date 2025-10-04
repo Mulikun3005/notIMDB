@@ -7,5 +7,7 @@ class CreateRatings < ActiveRecord::Migration[8.0]
 
       t.timestamps
     end
+
+    add_index :ratings, :tconst, unique: true
   end
 end

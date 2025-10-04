@@ -13,5 +13,8 @@ class CreateTitles < ActiveRecord::Migration[8.0]
 
       t.timestamps
     end
+
+    add_index :titles, :tconst, unique: true
+    add_index :titles, [ :title_type, :start_year ]
   end
 end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_09_30_110209) do
+ActiveRecord::Schema[8.0].define(version: 2025_10_04_122246) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -40,6 +40,31 @@ ActiveRecord::Schema[8.0].define(version: 2025_09_30_110209) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "ratings", force: :cascade do |t|
+    t.string "tconst"
+    t.float "average_rating"
+    t.integer "num_votes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["tconst"], name: "index_ratings_on_tconst", unique: true
+  end
+
+  create_table "titles", force: :cascade do |t|
+    t.string "tconst"
+    t.string "title_type"
+    t.string "primary_title"
+    t.string "original_title"
+    t.boolean "is_adult"
+    t.integer "start_year"
+    t.integer "end_year"
+    t.integer "runtime_minutes"
+    t.string "genres"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["tconst"], name: "index_titles_on_tconst", unique: true
+    t.index ["title_type", "start_year"], name: "index_titles_on_title_type_and_start_year"
   end
 
   create_table "users", force: :cascade do |t|
