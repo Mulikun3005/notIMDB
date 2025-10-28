@@ -1,6 +1,6 @@
 <h1>Імпорт IMDb даних</h1>
 
-<%= form_with url: admin_import_path, multipart: true, local: true do |f| %>
+<%= form_with url: "/admin/import", multipart: true, local: true, data: { turbo: false } do |f| %>
   <div class="mb-3">
     <%= f.label :titles_file, "Файл titles (title.basics.tsv.gz)" %>
     <%= f.file_field :titles_file, accept: ".gz", class: "form-control" %>
