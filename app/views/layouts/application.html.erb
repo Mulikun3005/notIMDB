@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title><%= content_for(:title) || "Not Imdb" %></title>
+    <title><%= content_for(:title) || "Not IMDb" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
@@ -20,9 +20,9 @@
   </head>
 
   <body>
-    <nav class="navbar navbar-expand-lg navbar-light bg-light mb-4">
+    <nav class="navbar navbar-expand-lg navbar-light bg-light mb-4 shadow-sm">
       <div class="container-fluid">
-        <a class="navbar-brand" href="<%= root_path %>">NotIMDb</a>
+        <a class="navbar-brand fw-bold" href="<%= root_path %>">🎬 NotIMDb</a>
 
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
           aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
@@ -32,12 +32,12 @@
         <div class="collapse navbar-collapse" id="navbarSupportedContent">
           <ul class="navbar-nav me-auto mb-2 mb-lg-0">
             <li class="nav-item">
-              <%= link_to "Home", root_path, class: "nav-link" %>
+              <%= link_to "🏠 Home", root_path, class: "nav-link" %>
             </li>
 
             <% if user_signed_in? && current_user.admin? %>
               <li class="nav-item">
-                <%= link_to "Імпорт IMDb", admin_import_path, class: "nav-link" %>
+                <%= link_to "📥 Імпорт IMDb", admin_import_path, class: "nav-link" %>
               </li>
             <% end %>
           </ul>
@@ -67,11 +67,19 @@
     </nav>
 
     <div class="container">
-      <% if flash[:notice] %>
-        <div class="alert alert-success text-center"><%= flash[:notice] %></div>
-      <% elsif flash[:alert] %>
-        <div class="alert alert-danger text-center"><%= flash[:alert] %></div>
+      <% flash.each do |type, message| %>
+        <% bootstrap_class = case type.to_sym
+          when :notice then "success"
+          when :alert then "danger"
+          when :info then "info"
+          else "secondary"
+        end %>
+
+        <div class="alert alert-<%= bootstrap_class %> text-center fw-semibold shadow-sm">
+          <%= message %>
+        </div>
       <% end %>
+
       <%= yield %>
     </div>
 

@@ -19,9 +19,10 @@ class ImdbImportService
     ratings_hash = load_ratings(ratings_tsv)
     Rails.logger.info "📊 Рейтинги завантажено: #{ratings_hash.size}"
 
-    import_titles(titles_tsv, ratings_hash)
+    result = import_titles(titles_tsv, ratings_hash)
 
-    Rails.logger.info "✅ Імпорт завершено!"
+    Rails.logger.info "✅ Імпорт завершено! Нових: #{result[:created]}, оновлених: #{result[:updated]}, пропущених: #{result[:skipped]}"
+    result
   rescue => e
     Rails.logger.error "❌ Помилка імпорту: #{e.message}"
     raise e
@@ -57,52 +58,47 @@ class ImdbImportService
 
   def import_titles(path, ratings_hash)
     buffer = []
-    total = 0
+    stats = { created: 0, updated: 0, skipped: 0 }
 
     CSV.foreach(path, col_sep: "\t", headers: true, liberal_parsing: true) do |row|
-      begin
-        next if row["tconst"].blank?
+      next if row["tconst"].blank?
 
-        buffer << {
-          tconst: row["tconst"],
-          title_type: row["titleType"],
-          primary_title: row["primaryTitle"],
-          original_title: row["originalTitle"],
-          is_adult: row["isAdult"].to_i == 1,
-          start_year: parse_int(row["startYear"]),
-          end_year: parse_int(row["endYear"]),
-          runtime_minutes: parse_int(row["runtimeMinutes"]),
-          genres: row["genres"],
-          average_rating: ratings_hash[row["tconst"]]&.dig(:average_rating),
-          num_votes: ratings_hash[row["tconst"]]&.dig(:num_votes),
-          created_at: Time.current,
-          updated_at: Time.current
-        }
+      data = {
+        tconst: row["tconst"],
+        title_type: row["titleType"],
+        primary_title: row["primaryTitle"],
+        original_title: row["originalTitle"],
+        is_adult: row["isAdult"].to_i == 1,
+        start_year: parse_int(row["startYear"]),
+        end_year: parse_int(row["endYear"]),
+        runtime_minutes: parse_int(row["runtimeMinutes"]),
+        genres: row["genres"],
+        average_rating: ratings_hash[row["tconst"]]&.dig(:average_rating),
+        num_votes: ratings_hash[row["tconst"]]&.dig(:num_votes),
+        created_at: Time.current,
+        updated_at: Time.current
+      }
 
-        # вставка пакетом
-        if buffer.size >= BATCH_SIZE
-          Title.insert_all(buffer)
-          total += buffer.size
-          Rails.logger.info "✅ Імпортовано #{total} titles..."
-          buffer.clear
-        end
-
-      rescue CSV::MalformedCSVError => e
-        Rails.logger.warn "⚠️ Пропущено битий рядок у titles: #{e.message}"
-        next
-      rescue => e
-        Rails.logger.error "⚠️ Помилка у рядку #{total + buffer.size + 1}: #{e.message}"
-        next
+      if Title.exists?(tconst: row["tconst"])
+        Title.where(tconst: row["tconst"]).update_all(data)
+        stats[:updated] += 1
+      else
+        buffer << data
+        stats[:created] += 1
       end
+
+      if buffer.size >= BATCH_SIZE
+        Title.insert_all(buffer)
+        buffer.clear
+      end
+    rescue CSV::MalformedCSVError
+      stats[:skipped] += 1
+      next
     end
 
-    # вставляємо залишки буфера
-    if buffer.any?
-      Title.insert_all(buffer)
-      total += buffer.size
-    end
+    Title.insert_all(buffer) if buffer.any?
 
-    Rails.logger.info "🎉 Імпорт завершено. Всього збережено #{total} titles."
+    stats
   end
 
   def parse_int(value)
